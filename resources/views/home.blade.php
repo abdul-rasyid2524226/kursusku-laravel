@@ -17,8 +17,17 @@
                 <a class="btn btn-outline-primary btn-lg" href="{{ route('enrollments.create') }}">Buat Enrollment</a>
             </div>
         </div>
-        <div class="col-lg-5">
-            <img class="w-100 hero-image" src="{{ asset('images/hero-kursus.jpg') }}" alt="Ilustrasi kegiatan belajar KursusKu">
+        <div class="col-lg-5 p-4">
+            <div class="rounded-4 p-4 p-lg-5 text-center bg-primary-subtle h-100 d-flex flex-column justify-content-center">
+                <div class="display-1 mb-3" aria-hidden="true">📚</div>
+                <div class="h2 fw-bold text-primary">KursusKu</div>
+                <p class="text-secondary mb-0">Belajar terstruktur, kelola kursus, dan pantau pendaftaran dalam satu tempat.</p>
+                <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+                    <span class="badge text-bg-primary">Laravel 12</span>
+                    <span class="badge text-bg-dark">MySQL</span>
+                    <span class="badge text-bg-success">Bootstrap</span>
+                </div>
+            </div>
         </div>
     </div>
 </section>

@@ -6,9 +6,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="KursusKu - project praktikum Pemrograman Web III berbasis Laravel dan MySQL.">
     <title>@yield('title', 'KursusKu')</title>
-     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
