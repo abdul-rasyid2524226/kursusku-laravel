@@ -521,8 +521,7 @@ kursusku-laravel/
 │   └── week-xx/
 │
 ├── public/
-│   ├── css/style.css
-│   └── images/hero-kursus.jpg
+│   └── css/style.css
 │
 ├── resources/
 │   ├── css/app.css
@@ -1385,6 +1384,10 @@ Tetapi juga mampu menjelaskan:
 - **Nama:** Abdul Rasyid
 - **NIM:** 2524226
 - **Program Studi:** Pendidikan Teknologi Informasi dan Komunikasi (PTIK)
+
+## Catatan Sumber, Adaptasi, dan Verifikasi
+
+Struktur dan implementasi awal project ini mengacu pada repository pembelajaran KursusKu yang dijadikan referensi. Kode perlu dipelajari, diuji, dan disesuaikan sendiri sebelum dikumpulkan sebagai tugas. Pastikan kamu dapat menjelaskan setiap controller, model, migration, route, Blade view, dan test.
 
 ## Catatan Pengerjaan dan Verifikasi
 
