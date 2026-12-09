@@ -5,12 +5,34 @@ namespace Database\Seeders;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun Administrator
+        User::firstOrCreate(
+            ['email' => 'admin@kursusku.test'],
+            [
+                'name' => 'Administrator',
+                'password' => 'password123',
+                'role' => 'admin',
+            ]
+        );
+
+        // Akun Operator
+        User::firstOrCreate(
+            ['email' => 'operator@kursusku.test'],
+            [
+                'name' => 'Operator Kursus',
+                'password' => 'password123',
+                'role' => 'operator',
+            ]
+        );
+
+        // Data kursus
         $courses = [
             ['WEB-01', 'Web Dasar', 'Fondasi HTML dan CSS untuk pemula.', 200000, 30, '2026-11-03', 'open'],
             ['PHP-01', 'PHP Dasar', 'Variabel, operator, function, form, dan request PHP.', 250000, 30, '2026-11-05', 'open'],
@@ -28,7 +50,7 @@ class DatabaseSeeder extends Seeder
             ['SEC-01', 'Web Security Dasar', 'CSRF, XSS, validation, dan praktik aman.', 375000, 20, '2026-12-03', 'open'],
             ['TST-01', 'Testing Laravel', 'Feature test dan pengujian alur aplikasi.', 350000, 20, '2026-12-05', 'open'],
             ['VIT-01', 'Vite untuk Laravel', 'Asset bundling CSS dan JavaScript.', 250000, 20, '2026-12-07', 'draft'],
-            ['BLD-01', 'Blade Template Lanjutan', 'Layout, partial, component, dan reuse view.', 300000, 20, '2026-12-09', 'draft'],
+            ['BLD-01', 'Blade Template Lanjutan', 'Layout, partial, component, dan reuse Blade.', 300000, 20, '2026-12-09', 'draft'],
             ['ELQ-01', 'Eloquent Relations', 'hasMany, belongsTo, dan many-to-many.', 400000, 20, '2026-12-11', 'draft'],
             ['PAG-01', 'Pagination Laravel', 'Pagination, query string, dan navigasi data.', 250000, 20, '2026-12-13', 'draft'],
             ['SRC-01', 'Searching dan Filter', 'Pencarian, filter status, dan query builder.', 300000, 20, '2026-12-15', 'draft'],
@@ -52,6 +74,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // Data peserta
         $participants = [
             ['Alya Rahma', 'alya@example.test', '081200000001'],
             ['Bima Putra', 'bima@example.test', '081200000002'],
@@ -67,9 +90,11 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // Data pendaftaran
         $web = Course::where('code', 'WEB-01')->firstOrFail();
         $php = Course::where('code', 'PHP-01')->firstOrFail();
         $laravel = Course::where('code', 'LAR-01')->firstOrFail();
+
         $alya = Participant::where('email', 'alya@example.test')->firstOrFail();
         $bima = Participant::where('email', 'bima@example.test')->firstOrFail();
         $citra = Participant::where('email', 'citra@example.test')->firstOrFail();
@@ -81,7 +106,10 @@ class DatabaseSeeder extends Seeder
             [$citra->id, $laravel->id],
         ] as [$participantId, $courseId]) {
             Enrollment::firstOrCreate(
-                ['participant_id' => $participantId, 'course_id' => $courseId],
+                [
+                    'participant_id' => $participantId,
+                    'course_id' => $courseId,
+                ],
                 ['status' => 'registered']
             );
         }

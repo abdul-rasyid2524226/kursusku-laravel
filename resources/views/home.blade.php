@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Beranda - KursusKu')
@@ -9,8 +10,8 @@
             <span class="eyebrow">PROJECT PEMROGRAMAN WEB III</span>
             <h1 class="display-5 fw-bold mt-2">Kelola kursus, peserta, dan pendaftaran dalam satu aplikasi.</h1>
             <p class="lead text-secondary mt-3">
-                KursusKu mengintegrasikan Route, Controller, Blade, Vite, Bootstrap, jQuery Ajax,
-                MySQL, Eloquent CRUD, relasi database, search, filter, dan pagination.
+                KursusKu mengintegrasikan Laravel, MySQL, Eloquent CRUD,
+                relasi database, pencarian, filter, dan analisis data.
             </p>
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <a class="btn btn-primary btn-lg" href="{{ route('courses.index') }}">Lihat Course</a>
@@ -25,7 +26,7 @@
                 <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
                     <span class="badge text-bg-primary">Laravel 12</span>
                     <span class="badge text-bg-dark">MySQL</span>
-                    <span class="badge text-bg-success">Bootstrap</span>
+                    <span class="badge text-bg-success">Analytics</span>
                 </div>
             </div>
         </div>
@@ -34,10 +35,58 @@
 
 <section class="mb-5">
     <div class="row g-3">
-        <div class="col-6 col-lg-3"><div class="stat-card"><span>Total Course</span><strong>{{ $stats['courses'] }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="stat-card"><span>Course Open</span><strong>{{ $stats['open_courses'] }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="stat-card"><span>Participant</span><strong>{{ $stats['participants'] }}</strong></div></div>
-        <div class="col-6 col-lg-3"><div class="stat-card"><span>Enrollment</span><strong>{{ $stats['enrollments'] }}</strong></div></div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span>Total Course</span>
+                <strong>{{ $stats['courses'] }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span>Course Open</span>
+                <strong>{{ $stats['open_courses'] }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span>Total Participant</span>
+                <strong>{{ $stats['participants'] }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <span>Total Enrollment</span>
+                <strong>{{ $stats['enrollments'] }}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="mb-3">
+        <span class="eyebrow">ADVANCED ANALYTICS</span>
+        <h2 class="h3 mb-0">Analisis Pendaftaran</h2>
+        <p class="text-secondary">Visualisasi berdasarkan data aktual database KursusKu.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h3 class="h5 mb-3">Enrollment per Course</h3>
+                    <canvas id="courseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h3 class="h5 mb-3">Tren Enrollment per Bulan</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -69,8 +118,72 @@
                 </article>
             </div>
         @empty
-            <div class="col-12"><div class="alert alert-secondary">Belum ada course berstatus open.</div></div>
+            <div class="col-12">
+                <div class="alert alert-secondary">Belum ada course berstatus open.</div>
+            </div>
         @endforelse
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const courseLabels = @json($courseLabels);
+    const courseData = @json($courseData);
+
+    const trendLabels = @json($trendLabels);
+    const trendData = @json($trendData);
+
+    new Chart(document.getElementById('courseChart'), {
+        type: 'bar',
+        data: {
+            labels: courseLabels,
+            datasets: [{
+                label: 'Jumlah Enrollment',
+                data: courseData,
+                backgroundColor: '#4f46e5',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Jumlah Enrollment',
+                data: trendData,
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22, 163, 74, 0.12)',
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+});
+</script>
+@endpush

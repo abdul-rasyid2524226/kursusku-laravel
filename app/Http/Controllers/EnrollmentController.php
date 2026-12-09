@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,8 +26,6 @@ class EnrollmentController extends Controller
     {
         $participants = Participant::orderBy('name')->get();
 
-        // The Course schema from meetings 10, 11 and 13 uses draft/open/closed.
-        // Therefore the final integrated project uses open here rather than active.
         $courses = Course::where('status', 'open')
             ->orderBy('name')
             ->get();
@@ -55,5 +54,59 @@ class EnrollmentController extends Controller
 
         return redirect()->route('enrollments.index')
             ->with('success', 'Enrollment berhasil disimpan.');
+    }
+
+    public function exportCsv()
+    {
+        $enrollments = Enrollment::with(['participant', 'course'])
+            ->latest()
+            ->get();
+
+        return response()->streamDownload(function () use ($enrollments) {
+            $file = fopen('php://output', 'w');
+            fwrite($file, "\xEF\xBB\xBF");
+
+            fputcsv($file, [
+                'ID',
+                'Nama Participant',
+                'Email',
+                'Nama Course',
+                'Kode Course',
+                'Tanggal Mulai',
+                'Status',
+            ]);
+
+            foreach ($enrollments as $enrollment) {
+                fputcsv($file, [
+                    $enrollment->id,
+                    $enrollment->participant?->name,
+                    $enrollment->participant?->email,
+                    $enrollment->course?->name,
+                    $enrollment->course?->code,
+                    $enrollment->course?->start_date?->format('Y-m-d'),
+                    $enrollment->status,
+                ]);
+            }
+
+            fclose($file);
+        }, 'data-enrollment-' . date('Y-m-d') . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function exportPdf()
+    {
+        $enrollments = Enrollment::with(['participant', 'course'])
+            ->latest()
+            ->get();
+
+        $pdf = Pdf::loadView(
+            'enrollments.export-pdf',
+            compact('enrollments')
+        )->setPaper('a4', 'landscape');
+
+        return $pdf->download(
+            'data-enrollment-' . date('Y-m-d') . '.pdf'
+        );
     }
 }

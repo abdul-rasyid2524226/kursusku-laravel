@@ -27,6 +27,36 @@ class Course extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function ($course) {
+            AuditLog::recordActivity(
+                'CREATE',
+                'Course',
+                $course,
+                'Menambahkan course: ' . $course->name
+            );
+        });
+
+        static::updated(function ($course) {
+            AuditLog::recordActivity(
+                'UPDATE',
+                'Course',
+                $course,
+                'Mengubah course: ' . $course->name
+            );
+        });
+
+        static::deleted(function ($course) {
+            AuditLog::recordActivity(
+                'DELETE',
+                'Course',
+                $course,
+                'Menghapus course: ' . $course->name
+            );
+        });
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

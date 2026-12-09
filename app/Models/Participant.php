@@ -14,6 +14,36 @@ class Participant extends Model
         'phone',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function ($participant) {
+            AuditLog::recordActivity(
+                'CREATE',
+                'Participant',
+                $participant,
+                'Menambahkan peserta: ' . $participant->name
+            );
+        });
+
+        static::updated(function ($participant) {
+            AuditLog::recordActivity(
+                'UPDATE',
+                'Participant',
+                $participant,
+                'Mengubah peserta: ' . $participant->name
+            );
+        });
+
+        static::deleted(function ($participant) {
+            AuditLog::recordActivity(
+                'DELETE',
+                'Participant',
+                $participant,
+                'Menghapus peserta: ' . $participant->name
+            );
+        });
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

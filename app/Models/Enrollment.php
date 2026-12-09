@@ -13,6 +13,37 @@ class Enrollment extends Model
         'status',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function ($enrollment) {
+            AuditLog::recordActivity(
+                'CREATE',
+                'Enrollment',
+                $enrollment,
+                'Mendaftarkan peserta ID ' . $enrollment->participant_id .
+                ' ke course ID ' . $enrollment->course_id
+            );
+        });
+
+        static::updated(function ($enrollment) {
+            AuditLog::recordActivity(
+                'UPDATE',
+                'Enrollment',
+                $enrollment,
+                'Mengubah pendaftaran peserta ID ' . $enrollment->participant_id
+            );
+        });
+
+        static::deleted(function ($enrollment) {
+            AuditLog::recordActivity(
+                'DELETE',
+                'Enrollment',
+                $enrollment,
+                'Menghapus pendaftaran peserta ID ' . $enrollment->participant_id
+            );
+        });
+    }
+
     public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
